@@ -153,9 +153,14 @@
     }
     var id = m[1];
     frame.style.backgroundImage = 'url(https://i.ytimg.com/vi/' + id + '/hqdefault.jpg)';
+    if (v.classList.contains('video--vertical')) { /* use the sharper upright cover when YouTube has one */
+      var cover = new Image();
+      cover.onload = function () { if (cover.naturalHeight > 360) frame.style.backgroundImage = 'url(' + cover.src + ')'; };
+      cover.src = 'https://i.ytimg.com/vi/' + id + '/oardefault.jpg';
+    }
     if (link) { link.href = 'https://youtu.be/' + id; link.hidden = false; }
     $('.video-play', v).addEventListener('click', function () {
-      frame.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0" title="' + title.replace(/"/g, '') + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+      frame.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0" title="' + title.replace(/"/g, '') + '" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
     });
   });
 

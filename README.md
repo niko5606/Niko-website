@@ -31,7 +31,7 @@ There are three video slots: the home page, the JackieSellz page and the Sierra 
 
 The slot switches to a video player automatically. Keep files under roughly 50 MB for fast loading, or use YouTube for long videos.
 
-**Option 2: YouTube.** Set `data-video-id` on the `.video` element to the link or 11-character ID, for example `data-video-id="https://youtu.be/XXXXXXXXXXX"`. YouTube takes priority over a local file.
+**Option 2: YouTube.** Set `data-video-id` on the `.video` element to the link or 11-character ID, for example `data-video-id="https://youtu.be/XXXXXXXXXXX"`. YouTube takes priority over a local file. For a vertical video (YouTube Shorts), also add the class `video--vertical`. The home page uses this for the introduction video.
 
 ## Contact form (Formspree, free tier)
 1. Create a form at https://formspree.io and copy its ID.
