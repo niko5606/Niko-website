@@ -17,10 +17,31 @@
     toggle.setAttribute('aria-expanded', open);
     toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     menu.classList.toggle('is-open', open);
+    document.body.classList.toggle('menu-open', open);
   }
   toggle.addEventListener('click', function () { setMenu(toggle.getAttribute('aria-expanded') !== 'true'); });
-  $$('a', menu).forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
+  $$('a', menu).forEach(function (a) { a.addEventListener('click', function () { setMenu(false); closeAll(); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setMenu(false); closeAll(); } });
+
+  /* Dropdown menus: hover on desktop, tap/click everywhere */
+  var mq = window.matchMedia('(max-width:1020px)');
+  var items = $$('.nav-item.has-dd'), timers = [];
+  function setItem(item, open) {
+    item.classList.toggle('is-open', open);
+    $('.nav-trigger', item).setAttribute('aria-expanded', open);
+  }
+  function closeAll(except) { items.forEach(function (it) { if (it !== except) setItem(it, false); }); }
+  items.forEach(function (item, i) {
+    var btn = $('.nav-trigger', item);
+    btn.addEventListener('click', function () {
+      var open = !item.classList.contains('is-open');
+      closeAll(item); setItem(item, open);
+    });
+    item.addEventListener('mouseenter', function () { if (mq.matches) return; clearTimeout(timers[i]); closeAll(item); setItem(item, true); });
+    item.addEventListener('mouseleave', function () { if (mq.matches) return; timers[i] = setTimeout(function () { setItem(item, false); }, 160); });
+    item.addEventListener('focusout', function (e) { if (!mq.matches && !item.contains(e.relatedTarget)) setItem(item, false); });
+  });
+  document.addEventListener('click', function (e) { if (!mq.matches && !e.target.closest('.nav-item')) closeAll(); });
 
   /* Scroll reveal */
   var revealEls = $$('.reveal');
@@ -46,7 +67,7 @@
     }, { rootMargin: '-45% 0px -50% 0px' });
     Object.keys(map).forEach(function (id) { so.observe(document.getElementById(id)); });
   }
-  spy($$('.nav-links a[href^="#"]:not(.btn)'), function (a) { return $(a.getAttribute('href')); });
+  spy($$('.nav-top[href^="#"]'), function (a) { return $(a.getAttribute('href')); });
   spy($$('.case-toc a'), function (a) { return $(a.getAttribute('href')); });
 
   /* Page transitions (internal page links only) */
@@ -121,6 +142,24 @@
       frame.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0" title="' + title.replace(/"/g, '') + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
     });
   });
+
+  /* Missed lead calculator */
+  var cl = $('#c-leads');
+  if (cl) {
+    var cv = $('#c-value'), cc = $('#c-close'), ck = $('#c-leak');
+    var money = function (n) { return '$' + Math.round(n).toLocaleString('en-US'); };
+    var fill = function (r) { r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); };
+    var calc = function () {
+      var leads = +cl.value, value = +cv.value, close = +cc.value / 100, leak = +ck.value / 100;
+      var lost = leads * leak, month = lost * close * value;
+      $('#o-leads').textContent = leads; $('#o-value').textContent = money(value);
+      $('#o-close').textContent = cc.value + '%'; $('#o-leak').textContent = ck.value + '%';
+      $('#r-leads').textContent = Math.round(lost); $('#r-month').textContent = money(month); $('#r-year').textContent = money(month * 12);
+      [cl, cv, cc, ck].forEach(fill);
+    };
+    [cl, cv, cc, ck].forEach(function (r) { r.addEventListener('input', calc); });
+    calc();
+  }
 
   /* Copy email address */
   var copyBtn = $('#copy-email');
