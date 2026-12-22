@@ -152,15 +152,33 @@
       return;
     }
     var id = m[1];
-    frame.style.backgroundImage = 'url(https://i.ytimg.com/vi/' + id + '/hqdefault.jpg)';
-    if (v.classList.contains('video--vertical')) { /* use the sharper upright cover when YouTube has one */
+    var vertical = v.classList.contains('video--vertical');
+    var stage = $('.video-stage', v) || frame, bg = $('.video-bg', v), sound = $('.video-sound', v), play = $('.video-play', v);
+    var setCover = function (url) { stage.style.backgroundImage = 'url(' + url + ')'; if (bg) bg.style.backgroundImage = 'url(' + url + ')'; };
+    setCover('https://i.ytimg.com/vi/' + id + '/hqdefault.jpg');
+    if (vertical) { /* use the sharper upright cover when YouTube has one */
       var cover = new Image();
-      cover.onload = function () { if (cover.naturalHeight > 360) frame.style.backgroundImage = 'url(' + cover.src + ')'; };
+      cover.onload = function () { if (cover.naturalHeight > 360) setCover(cover.src); };
       cover.src = 'https://i.ytimg.com/vi/' + id + '/oardefault.jpg';
     }
     if (link) { link.href = 'https://youtu.be/' + id; link.hidden = false; }
-    $('.video-play', v).addEventListener('click', function () {
-      frame.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0" title="' + title.replace(/"/g, '') + '" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+    var player = null, soundOn = true;
+    play.addEventListener('click', function () {
+      play.remove();
+      player = document.createElement('iframe');
+      player.title = title;
+      player.allow = 'autoplay; encrypted-media; picture-in-picture';
+      player.referrerPolicy = 'strict-origin-when-cross-origin';
+      player.allowFullscreen = true;
+      player.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1&enablejsapi=1' + (soundOn ? '' : '&mute=1');
+      stage.appendChild(player);
+      v.classList.add('is-playing');
+      player.focus();
+    });
+    if (sound) sound.addEventListener('click', function () {
+      soundOn = !soundOn;
+      sound.setAttribute('aria-pressed', soundOn);
+      if (player) player.contentWindow.postMessage(JSON.stringify({ event: 'command', func: soundOn ? 'unMute' : 'mute', args: [] }), 'https://www.youtube-nocookie.com');
     });
   });
 
