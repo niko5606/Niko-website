@@ -818,6 +818,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 .real--one{grid-template-columns:minmax(0,900px)}
 .real .shot{background:#fff}
 .real-link{margin-top:26px}
+.section-head+.real-link{margin-top:-8px}
 .card--link{text-decoration:none;color:inherit}
 .card--link .more{padding:18px 12px 0}
 .jump{display:grid;grid-template-columns:1fr 1fr;gap:0 clamp(24px,5vw,80px)}
