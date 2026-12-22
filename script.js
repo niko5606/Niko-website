@@ -20,11 +20,12 @@
     document.body.classList.toggle('menu-open', open);
   }
   toggle.addEventListener('click', function () { setMenu(toggle.getAttribute('aria-expanded') !== 'true'); });
-  $$('a', menu).forEach(function (a) { a.addEventListener('click', function () { setMenu(false); closeAll(); }); });
+  $$('a:not(.nav-trigger)', menu).forEach(function (a) { a.addEventListener('click', function () { setMenu(false); closeAll(); }); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setMenu(false); closeAll(); } });
 
   /* Dropdown menus: hover on desktop, tap/click everywhere */
   var mq = window.matchMedia('(max-width:1020px)');
+  var canHover = window.matchMedia('(hover:hover)');
   var items = $$('.nav-item.has-dd'), timers = [];
   function setItem(item, open) {
     item.classList.toggle('is-open', open);
@@ -33,12 +34,20 @@
   function closeAll(except) { items.forEach(function (it) { if (it !== except) setItem(it, false); }); }
   items.forEach(function (item, i) {
     var btn = $('.nav-trigger', item);
-    btn.addEventListener('click', function () {
+    /* With a mouse the link opens its page (hover shows the menu). On touch, the first tap opens the menu. */
+    btn.addEventListener('click', function (e) {
+      if (!mq.matches && canHover.matches) return;
+      e.preventDefault(); e.stopImmediatePropagation();
       var open = !item.classList.contains('is-open');
       closeAll(item); setItem(item, open);
     });
-    item.addEventListener('mouseenter', function () { if (mq.matches) return; clearTimeout(timers[i]); closeAll(item); setItem(item, true); });
-    item.addEventListener('mouseleave', function () { if (mq.matches) return; timers[i] = setTimeout(function () { setItem(item, false); }, 160); });
+    btn.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowDown') return;
+      e.preventDefault(); closeAll(item); setItem(item, true);
+      var first = $('.dd a', item); if (first) setTimeout(function () { first.focus(); }, 60);
+    });
+    item.addEventListener('mouseenter', function () { if (mq.matches || !canHover.matches) return; clearTimeout(timers[i]); closeAll(item); setItem(item, true); });
+    item.addEventListener('mouseleave', function () { if (mq.matches || !canHover.matches) return; timers[i] = setTimeout(function () { setItem(item, false); }, 160); });
     item.addEventListener('focusout', function (e) { if (!mq.matches && !item.contains(e.relatedTarget)) setItem(item, false); });
   });
   document.addEventListener('click', function (e) { if (!mq.matches && !e.target.closest('.nav-item')) closeAll(); });
@@ -73,15 +82,22 @@
   /* Page transitions (internal page links only) */
   $$('a[href]').forEach(function (a) {
     var h = a.getAttribute('href');
-    if (!/^project-.*\.html|^index\.html$/.test(h)) return;
+    if (!/^[\w-]+\.html$/.test(h)) return;
     a.addEventListener('click', function (e) {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || reduce) return;
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || reduce) return;
       e.preventDefault();
       document.body.classList.add('is-leaving');
       setTimeout(function () { window.location.href = h; }, 220);
     });
   });
   window.addEventListener('pageshow', function () { document.body.classList.remove('is-leaving'); });
+
+  /* A screenshot that has not been uploaded yet is hidden instead of shown broken */
+  $$('.shot img').forEach(function (img) {
+    var hide = function () { img.closest('.shot').hidden = true; };
+    if (img.complete && !img.naturalWidth && img.loading !== 'lazy') hide();
+    img.addEventListener('error', hide);
+  });
 
   /* Lightbox */
   var shots = $$('img[data-lightbox]');
@@ -91,7 +107,7 @@
     lb.innerHTML = '<button class="lb-close" aria-label="Close">&#x2715;</button><button class="lb-prev" aria-label="Previous screenshot">&#x2039;</button><button class="lb-next" aria-label="Next screenshot">&#x203A;</button><figure><img alt=""><figcaption></figcaption></figure>';
     document.body.appendChild(lb);
     var lbImg = $('img', lb), lbCap = $('figcaption', lb), idx = 0, last = null;
-    var live = function () { return shots.filter(function (s) { return !s.closest('.shot').classList.contains('is-empty'); }); };
+    var live = function () { return shots.filter(function (s) { return !s.closest('.shot').hidden; }); };
     function show(i) {
       var list = live(); if (!list.length) return;
       idx = (i + list.length) % list.length;
@@ -176,6 +192,8 @@
   var form = $('#contact-form');
   if (form) {
     var status = $('.form-status', form);
+    var tz = $('#timezone', form);
+    if (tz && !tz.value) { try { tz.value = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {} }
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var d = new FormData(form);
@@ -189,7 +207,9 @@
       var configured = form.action.indexOf('YOUR_FORM_ID') === -1;
       if (!configured) {
         var subject = encodeURIComponent('Portfolio inquiry: ' + d.get('service'));
-        var body = encodeURIComponent('Name: ' + name + '\nEmail: ' + email + '\n\n' + msg);
+        var body = encodeURIComponent('Name: ' + name + '\nEmail: ' + email + '\n' +
+          [['business', 'Business'], ['service', 'Service'], ['preferred_date', 'Preferred date'], ['preferred_time', 'Preferred time'], ['time_zone', 'Time zone']]
+            .filter(function (f) { return d.get(f[0]); }).map(function (f) { return f[1] + ': ' + d.get(f[0]) + '\n'; }).join('') + '\n' + msg);
         window.location.href = 'mailto:marknikolingad@gmail.com?subject=' + subject + '&body=' + body;
         status.className = 'form-status ok';
         status.textContent = 'Opening your email app to send this message.';

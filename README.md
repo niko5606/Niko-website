@@ -5,10 +5,14 @@ Static site (HTML, CSS, JavaScript). No build step.
 ## Files
 - `index.html` – home: hero, services, video, about, work, tools, experience, contact, footer
 - `project-jackiesellz.html`, `project-sierra-pacific.html` – case studies
+- `services.html` – overview, plus one page per service: `gohighlevel-crm-setup.html`, `workflow-automation.html`, `ai-chatbots.html`, `email-automation.html`, `booking-systems.html`, `website-development.html`
+- `work.html`, `how-i-work.html`, `about.html`, `tools.html`, `missed-lead-calculator.html`, `faq.html`, `book-a-call.html`
+
+The navigation bar and footer are repeated in every HTML file, so a change to either must be made in all of them.
 - `style.css`, `script.js` – styles and interactions
 - `assets/` – photos, screenshots, resume
 
-If you are updating an existing site, replace the six HTML/CSS/JS files and keep your own `assets` folder.
+If you are updating an existing site, replace all the HTML, CSS and JS files and keep your own `assets` folder.
 
 ## Run locally
 Open `index.html`, or run `python3 -m http.server 8000` in this folder and visit http://localhost:8000.
@@ -31,7 +35,7 @@ The slot switches to a video player automatically. Keep files under roughly 50 M
 
 ## Contact form (Formspree, free tier)
 1. Create a form at https://formspree.io and copy its ID.
-2. In `index.html`, replace `YOUR_FORM_ID` in the form `action`.
+2. In `index.html` and `book-a-call.html`, replace `YOUR_FORM_ID` in the form `action`. In `book-a-call.html`, also update the note under the button, which says the form opens an email app.
 
 Until then, the form opens the visitor's email app with the message filled in. The "Copy email address" button works without any setup.
 
