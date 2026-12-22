@@ -6,7 +6,7 @@ Static site (HTML, CSS, JavaScript). No build step.
 - `index.html` – home: hero, services, video, about, work, tools, experience, contact, footer
 - `project-jackiesellz.html`, `project-sierra-pacific.html` – case studies
 - `services.html` – overview, plus one page per service: `gohighlevel-crm-setup.html`, `workflow-automation.html`, `ai-chatbots.html`, `email-automation.html`, `booking-systems.html`, `website-development.html`
-- `work.html`, `how-i-work.html`, `about.html`, `tools.html`, `missed-lead-calculator.html`, `faq.html`, `book-a-call.html`
+- `work.html`, `how-i-work.html`, `about.html`, `tools.html`, `missed-lead-calculator.html`, `faq.html`, `book-a-call.html`, `privacy.html`, `terms.html`
 
 The navigation bar and footer are repeated in every HTML file, so a change to either must be made in all of them.
 - `style.css`, `script.js` – styles and interactions
@@ -34,6 +34,8 @@ The slot switches to a video player automatically. Keep files under roughly 50 M
 **Option 2: YouTube.** Set `data-video-id` on the `.video` element to the link or 11-character ID, for example `data-video-id="https://youtu.be/XXXXXXXXXXX"`. YouTube takes priority over a local file. For a vertical video (YouTube Shorts), also add the class `video--vertical`. The home page uses this for the introduction video.
 
 ## Contact form (Formspree, free tier)
+If you turn on Formspree, a calendar or analytics, update `privacy.html` too. It currently says that the forms open the visitor's email app and that there is no tracking.
+
 1. Create a form at https://formspree.io and copy its ID.
 2. In `index.html` and `book-a-call.html`, replace `YOUR_FORM_ID` in the form `action`. In `book-a-call.html`, also update the note under the button, which says the form opens an email app.
 
