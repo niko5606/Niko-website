@@ -870,9 +870,15 @@ ul,ol{margin:0;padding:0;list-style:none}
   .footer-bottom span:last-child a:first-child{margin-left:0}
 }
 
-/* Logo: assets/logo.svg (name is drawn in the Unbounded font, so no font file is needed) */
-:root{--nav-h:80px}
-.brand{display:inline-block;flex:none}
-.logo{display:block;height:54px;width:auto}
-.footer .logo{height:84px}
-@media (max-width:620px){:root{--nav-h:72px}.logo{height:46px}.footer .logo{height:72px}}
+/* Navigation bar logo */
+.brand{display:inline-flex;align-items:center;gap:13px;white-space:nowrap;color:var(--ink);text-decoration:none}
+.brand-mark{display:flex;justify-content:center;align-items:center;width:44px;height:32px;padding-right:5px;color:#091727;font:italic 800 1.33rem/1 var(--font-head);letter-spacing:-.12em;transform:skew(-12deg);border-bottom:3px solid #091727}
+.brand-name{font:500 .94rem var(--font-body);color:#666;letter-spacing:-.035em}
+.brand-name em{font-style:normal;font-weight:400}
+@media (max-width:620px){.brand-name em{display:none}}
+@media (max-width:470px){.brand-name{font-size:.83rem}.brand-mark{width:34px;font-size:1.15rem}}
+
+/* Footer logo: assets/logo.svg (drawn in the Unbounded font, so no font file is needed) */
+.footer-logo{display:inline-block}
+.logo{display:block;height:84px;width:auto}
+@media (max-width:620px){.logo{height:72px}}
