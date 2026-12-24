@@ -1,4 +1,5 @@
-/* Mark Niko Lingad portfolio – interactions */
+/* Mark Niko Lingad portfolio – interactions
+   Designed and built by Mark Niko Lingad */
 (function () {
   'use strict';
   var $ = function (s, c) { return (c || document).querySelector(s); };

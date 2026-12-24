@@ -1,5 +1,7 @@
 # Mark Niko Lingad – Portfolio
 
+Designed and built by Mark Niko Lingad.
+
 Static site (HTML, CSS, JavaScript). No build step.
 
 ## Files
@@ -10,6 +12,7 @@ Static site (HTML, CSS, JavaScript). No build step.
 
 The navigation bar and footer are repeated in every HTML file, so a change to either must be made in all of them.
 - `style.css`, `script.js` – styles and interactions
+- `options.js` – the "See my options" question form. Edit the questions at the top of the file.
 - `assets/` – photos, screenshots, resume
 
 If you are updating an existing site, replace all the HTML, CSS and JS files and keep your own `assets` folder.
